@@ -79,6 +79,7 @@ public static class GlobalSettings
     // General
     public static ConfigEntry<bool> MouseCursorInversionDisabled;
     public static ConfigEntry<bool> DoNotDropSaltOnDeath;
+    public static ConfigEntry<bool> SkipInvalidInventoryItems;
 
     // Damage
     public static ConfigEntry<float> PlayerDamageMultiplier;
@@ -142,7 +143,7 @@ public static class GlobalSettings
         // Stat Regen
         HealthRegenRate = cfg.Bind("Stat Regen", "Health Regen Rate", 0f,
             "HP/s regenerated while alive (0 = off).");
-        StaminaRegenRate = cfg.Bind("Stat Regen", "Stamina Regen Rate", 2f,
+        StaminaRegenRate = cfg.Bind("Stat Regen", "Stamina Regen Rate", 0f,
             "Stamina/s added on top of the natural game regen (0 = off).");
         ManaRegenRate = cfg.Bind("Stat Regen", "Mana Regen Rate", 0f,
             "MP/s regenerated while alive (0 = off).");
@@ -174,6 +175,8 @@ public static class GlobalSettings
             "Prevents the cursor sprite from flipping when the cursor is on the left side of the screen.");
         DoNotDropSaltOnDeath = cfg.Bind("General", "No Salt Drop on Death", false,
             "Disables losing salt on death.");
+        SkipInvalidInventoryItems = cfg.Bind("Inventory", "SkipInvalidInventoryItems", true,
+            "Temporarily hide inventory entries with an invalid loot index while the inventory and loadout picker build their lists. Prevents a corrupt save entry from crashing the menu. The save is not modified.");
 
         // Damage
         PlayerDamageMultiplier = cfg.Bind("Damage", "Player Damage Multiplier", 1f,

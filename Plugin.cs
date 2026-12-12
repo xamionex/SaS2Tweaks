@@ -147,6 +147,10 @@ public class SaS2Tweaks : BasePlugin
         SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.P2DaggerFocus,
             mod, cat, "P2 Dagger Focus", order += 1);
 
+        // Inventory
+        SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SkipInvalidInventoryItems,
+            mod, cat = "Inventory", "Skip Invalid Inventory Items", order += 1);
+
         // Keybinds (rebindable keyboard + gamepad combos).
         SaS2ModOptions.SaS2ModOptions.RegisterKeybind(GlobalSettings.TeleportBind.Config,
             mod, cat = "Keybinds", "Teleport To Partner", order += 1);
