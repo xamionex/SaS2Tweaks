@@ -151,6 +151,12 @@ public class SaS2Tweaks : BasePlugin
         SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SkipInvalidInventoryItems,
             mod, cat = "Inventory", "Skip Invalid Inventory Items", order += 1);
 
+        // Saves
+        SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.EnableExtraSaveSlots,
+            mod, cat = "Saves", "Enable Extra Save Slots", order += 1);
+        SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SaveSlots,
+            mod, cat, "Save Slots", order += 1);
+
         // Keybinds (rebindable keyboard + gamepad combos).
         SaS2ModOptions.SaS2ModOptions.RegisterKeybind(GlobalSettings.TeleportBind.Config,
             mod, cat = "Keybinds", "Teleport To Partner", order += 1);

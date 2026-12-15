@@ -81,6 +81,13 @@ public static class GlobalSettings
     public static ConfigEntry<bool> DoNotDropSaltOnDeath;
     public static ConfigEntry<bool> SkipInvalidInventoryItems;
 
+    // Saves
+    public const int MinSaveSlots = 6;
+    public const int MaxSaveSlots = 36;
+    public const int DefaultSaveSlots = 12;
+    public static ConfigEntry<bool> EnableExtraSaveSlots;
+    public static ConfigEntry<int> SaveSlots;
+
     // Damage
     public static ConfigEntry<float> PlayerDamageMultiplier;
     public static ConfigEntry<float> PlayerDefenseMultiplier;
@@ -138,6 +145,18 @@ public static class GlobalSettings
     public static float GetDropMultiplier() =>
         DropRateMultiplier?.Value is { } v and > 0f ? v : 1f;
 
+    /// Returns the configured save slot count clamped to the supported range.
+    /// Extra save slots are opt-in; when disabled the vanilla 6 slots are used.
+    /// The value is read when PlayerSaveList is constructed, so changing it requires a restart.
+    public static int GetSaveSlotCount()
+    {
+        if (EnableExtraSaveSlots?.Value != true) return MinSaveSlots;
+        var value = SaveSlots?.Value ?? DefaultSaveSlots;
+        if (value < MinSaveSlots) return MinSaveSlots;
+        if (value > MaxSaveSlots) return MaxSaveSlots;
+        return value;
+    }
+
     public static void Bind(ConfigFile cfg)
     {
         // Stat Regen
@@ -177,6 +196,17 @@ public static class GlobalSettings
             "Disables losing salt on death.");
         SkipInvalidInventoryItems = cfg.Bind("Inventory", "SkipInvalidInventoryItems", true,
             "Temporarily hide inventory entries with an invalid loot index while the inventory and loadout picker build their lists. Prevents a corrupt save entry from crashing the menu. The save is not modified.");
+
+        // Saves
+        EnableExtraSaveSlots = cfg.Bind("Saves", "Enable Extra Save Slots", false,
+            "Opt in to more than the vanilla 6 save slots. When off, the character menu behaves like vanilla. " +
+            "Takes effect after restarting the game.");
+        SaveSlots = cfg.Bind("Saves", "Save Slots", DefaultSaveSlots,
+            new ConfigDescription(
+                "Number of save slots in the Character Select menu when Enable Extra Save Slots is on (6-36). " +
+                "The list scrolls when there are more slots than visible rows. " +
+                "Takes effect after restarting the game.",
+                new AcceptableValueRange<int>(MinSaveSlots, MaxSaveSlots)));
 
         // Damage
         PlayerDamageMultiplier = cfg.Bind("Damage", "Player Damage Multiplier", 1f,
