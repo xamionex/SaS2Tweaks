@@ -36,7 +36,7 @@ internal static class CoopInputPatch
     private static readonly bool[] TeleportComboHeld = new bool[8];
 
     // Rising-edge state for the three camera-toggle binds, per input source.
-    // [bind 0=aim,1=priority,2=cycle][source 0=keyboard,1=pad0,2=pad1]
+    // [bind 0=aim,1=priority,2=cycle][source 0=keyboard,1=player 0's pad,2=player 1's pad]
     private static readonly bool[,] CamBindHeld = new bool[3, 3];
 
     // Dedicated teleport to the co-op partner, using the rebindable Teleport combo.
@@ -77,8 +77,8 @@ internal static class CoopInputPatch
         }
     }
 
-    // Evaluate one camera-toggle bind across the keyboard (-> player 0) and pads 0/1
-    // (-> the matching player), firing the action once per rising edge of each source.
+    // Evaluate one camera-toggle bind across the keyboard (-> player 0) and the controller assigned to each local player, firing the action once per rising edge of each source.
+    // The controller number says nothing about the player, because Player 2 can be on the first controller.
     private static void CheckCameraBind(int bindIdx, Keybind bind, KeyboardState ks, Action<int> action)
     {
         if (bind == null) return;
@@ -87,12 +87,21 @@ internal static class CoopInputPatch
         if (kb && !CamBindHeld[bindIdx, 0]) action(0);
         CamBindHeld[bindIdx, 0] = kb;
 
-        for (var pad = 0; pad <= 1; pad++)
+        var players = PlayerMgr.player;
+        if (players == null) return;
+
+        for (var i = 0; i <= 1; i++)
         {
-            var gp = GetGamePadState(pad);
-            var held = gp.IsConnected && bind.HeldGamepad(gp);
-            if (held && !CamBindHeld[bindIdx, pad + 1]) action(pad);
-            CamBindHeld[bindIdx, pad + 1] = held;
+            var p = players[i];
+            var held = false;
+            if (p is { isLocal: true, active: true })
+            {
+                var gp = GetGamePadState(p.inputProfile?.gamepadIdx ?? -1);
+                held = gp.IsConnected && bind.HeldGamepad(gp);
+            }
+
+            if (held && !CamBindHeld[bindIdx, i + 1]) action(i);
+            CamBindHeld[bindIdx, i + 1] = held;
         }
     }
 
@@ -156,7 +165,7 @@ internal static class CoopInputPatch
         HandleTeleportInput(ks);
 
         // Camera toggles (rebindable combos). Aim/priority apply to the pressing player;
-        // cycle is global. Keyboard -> player 0; pad N -> player N.
+        // cycle is global. Keyboard -> player 0; controller -> the player it is assigned to.
         CheckCameraBind(0, GlobalSettings.P1AimsCameraBind, ks, TogglePlayerAimsCamera);
         CheckCameraBind(1, GlobalSettings.TogglePriorityBind, ks, TogglePriorityForPlayer);
         CheckCameraBind(2, GlobalSettings.CyclePriorityBind, ks, _ => CycleCameraPriority());
