@@ -81,6 +81,12 @@ public static class GlobalSettings
     public static ConfigEntry<bool> DoNotDropSaltOnDeath;
     public static ConfigEntry<bool> SkipInvalidInventoryItems;
     public static ConfigEntry<bool> KeepItemsByName;
+    public static ConfigEntry<string> SaveOnLeave;
+    public const string LeaveOff = "Off";
+    public const string LeavePlayer1 = "Only Player 1";
+    public const string LeavePlayer2 = "Only Player 2";
+    public const string LeaveBoth = "Both Players";
+    public static readonly string[] LeaveModes = [LeaveOff, LeavePlayer1, LeavePlayer2, LeaveBoth];
 
     // Saves
     public const int MinSaveSlots = 6;
@@ -202,6 +208,9 @@ public static class GlobalSettings
             "Store item names in the save so items stay the same when the loot catalog changes. Items missing from the catalog are kept in the save and not loaded.");
 
         // Saves
+        SaveOnLeave = cfg.Bind("Saves", "SaveOnLeave", LeaveOff,
+            new ConfigDescription("Which characters are saved when the game window is closed during gameplay.",
+                new AcceptableValueList<string>(LeaveModes)));
         EnableExtraSaveSlots = cfg.Bind("Saves", "Enable Extra Save Slots", false,
             "Opt in to more than the vanilla 6 save slots. When off, the character menu behaves like vanilla. " +
             "Takes effect after restarting the game.");

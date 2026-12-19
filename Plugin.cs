@@ -158,6 +158,8 @@ public class SaS2Tweaks : BasePlugin
             mod, cat = "Saves", "Enable Extra Save Slots", order += 1);
         SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SaveSlots,
             mod, cat, "Save Slots", order += 1);
+        SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SaveOnLeave,
+            mod, cat, "Save Characters On Leave", order += 1, acceptableValues: GlobalSettings.LeaveModes);
 
         // Keybinds (rebindable keyboard + gamepad combos).
         SaS2ModOptions.SaS2ModOptions.RegisterKeybind(GlobalSettings.TeleportBind.Config,
