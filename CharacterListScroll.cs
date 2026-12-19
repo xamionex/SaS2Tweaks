@@ -21,13 +21,12 @@ using Skellingtons.character.draw;
 namespace SaS2Tweaks;
 
 /// Adds scrolling and slot number labels to the Character Select list when extra save slots are enabled.
-/// Scrolling matches Mod Options / DevTools: wheel scrolls the viewport, edge bands auto-scroll,
-/// and a scrollbar indicator shows position.
+/// Wheel scrolls the viewport, keyboard selection keeps the selected slot visible, and a scrollbar
+/// indicator shows position.
 [HarmonyPatch]
 internal static class CharacterListScroll
 {
     private const int SlotNumberTextBase = 19;
-    private const int EdgeRepeatMs = 140;
 
     private sealed class ListState
     {
@@ -35,8 +34,6 @@ internal static class CharacterListScroll
         public int SelectedSlot;
         public int VisibleRows = 6;
         public bool LabelsAdded;
-        public bool EdgeScrolling;
-        public int EdgeNextMs;
         public int LastSelectedSlot = -1;
         public bool HasBounds;
         public Rectangle ListRect;
@@ -120,51 +117,7 @@ internal static class CharacterListScroll
         var maxTop = MaxTop(level, state);
         if (maxTop <= 0) return;
         state.TopSlot = Clamp(state.TopSlot + delta, 0, maxTop);
-        state.EdgeNextMs = unchecked(Environment.TickCount + EdgeRepeatMs);
         SyncSelectedRow(level, state);
-    }
-
-    private static void UpdateEdgeScroll(LevelCharList level, ListState state)
-    {
-        state.EdgeScrolling = false;
-
-        var maxTop = MaxTop(level, state);
-        if (maxTop <= 0 || !state.HasBounds || !MouseMgr.isActive || level.frozen)
-        {
-            state.EdgeNextMs = 0;
-            return;
-        }
-
-        var mouse = MouseMgr.mLoc;
-        var rect = state.ListRect;
-        if (mouse.X <= rect.X || mouse.X >= rect.Right || mouse.Y <= rect.Y || mouse.Y >= rect.Bottom)
-        {
-            state.EdgeNextMs = 0;
-            return;
-        }
-
-        var rowHeight = rect.Height / (float)Math.Max(1, state.VisibleRows);
-        var band = Math.Max(16f, rowHeight * 1.5f);
-        var dir = 0;
-        if (mouse.Y >= rect.Y && mouse.Y <= rect.Y + band)
-            dir = -1;
-        else if (mouse.Y >= rect.Bottom - band && mouse.Y <= rect.Bottom)
-            dir = 1;
-
-        if (dir == 0)
-        {
-            state.EdgeNextMs = 0;
-            return;
-        }
-
-        state.EdgeScrolling = true;
-        var now = Environment.TickCount;
-        if (unchecked(now - state.EdgeNextMs) >= 0)
-        {
-            state.TopSlot = Clamp(state.TopSlot + dir, 0, maxTop);
-            state.EdgeNextMs = unchecked(now + EdgeRepeatMs);
-            SyncSelectedRow(level, state);
-        }
     }
 
     [HarmonyPatch(typeof(LevelCharList), nameof(LevelCharList.Activate))]
@@ -175,8 +128,6 @@ internal static class CharacterListScroll
         state.TopSlot = 0;
         state.SelectedSlot = 0;
         state.LastSelectedSlot = -1;
-        state.EdgeScrolling = false;
-        state.EdgeNextMs = 0;
         state.HasBounds = false;
         if (state.RowRects == null || state.RowRects.Length != state.VisibleRows)
             state.RowRects = new Rectangle[state.VisibleRows];
@@ -213,8 +164,6 @@ internal static class CharacterListScroll
             else
                 MoveSelection(__instance, state, down ? 1 : -1);
         }
-
-        UpdateEdgeScroll(__instance, state);
 
         if (state.SelectedSlot != state.LastSelectedSlot)
         {
@@ -348,7 +297,7 @@ internal static class CharacterListScroll
         if (mouse.X <= rect.X || mouse.X >= rect.Right || mouse.Y <= rect.Y || mouse.Y >= rect.Bottom) return;
 
         var click = MouseMgr.isLeftClick || MouseMgr.isRightClick || MouseMgr.isMiddleClick;
-        if (!click && MouseMgr.moveFrame <= 0f && !state.EdgeScrolling) return;
+        if (!click && MouseMgr.moveFrame <= 0f) return;
 
         var slot = state.TopSlot + row;
         var saves = level.player.playerSaveList.playerSave;
