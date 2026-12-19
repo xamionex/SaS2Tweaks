@@ -150,6 +150,8 @@ public class SaS2Tweaks : BasePlugin
         // Inventory
         SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.SkipInvalidInventoryItems,
             mod, cat = "Inventory", "Skip Invalid Inventory Items", order += 1);
+        SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.KeepItemsByName,
+            mod, cat, "Keep Items By Name", order += 1);
 
         // Saves
         SaS2ModOptions.SaS2ModOptions.RegisterConfig(GlobalSettings.EnableExtraSaveSlots,

@@ -80,6 +80,7 @@ public static class GlobalSettings
     public static ConfigEntry<bool> MouseCursorInversionDisabled;
     public static ConfigEntry<bool> DoNotDropSaltOnDeath;
     public static ConfigEntry<bool> SkipInvalidInventoryItems;
+    public static ConfigEntry<bool> KeepItemsByName;
 
     // Saves
     public const int MinSaveSlots = 6;
@@ -196,6 +197,9 @@ public static class GlobalSettings
             "Disables losing salt on death.");
         SkipInvalidInventoryItems = cfg.Bind("Inventory", "SkipInvalidInventoryItems", true,
             "Temporarily hide inventory entries with an invalid loot index while the inventory and loadout picker build their lists. Prevents a corrupt save entry from crashing the menu. The save is not modified.");
+
+        KeepItemsByName = cfg.Bind("Inventory", "KeepItemsByName", true,
+            "Store item names in the save so items stay the same when the loot catalog changes. Items missing from the catalog are kept in the save and not loaded.");
 
         // Saves
         EnableExtraSaveSlots = cfg.Bind("Saves", "Enable Extra Save Slots", false,
